@@ -33,6 +33,8 @@ export const useArticlesStore = defineStore('articles', () => {
   const pageSize = ref(10)
   const total = ref(fallbackArticles.length)
   const loading = ref(false)
+  const detailLoading = ref(false)
+  const likesLoading = ref(false)
   const error = ref('')
   const editor = ref<ArticlePayload>({ title: '', preview: '', content: '' })
   const editingId = ref<number | null>(null)
@@ -46,9 +48,13 @@ export const useArticlesStore = defineStore('articles', () => {
       page.value = data.page
       pageSize.value = data.page_size
       total.value = data.total
+      if (!currentArticle.value || !articles.value.some((item) => item.id === currentArticle.value?.id)) {
+        currentArticle.value = articles.value[0] ?? null
+      }
+      await fetchLikesForArticles(articles.value)
       return data
     } catch (err) {
-      error.value = err instanceof Error ? err.message : '文章列表加载失败'
+      error.value = err instanceof Error ? err.message : '资讯列表加载失败'
       return { page: page.value, page_size: pageSize.value, total: total.value, list: articles.value }
     } finally {
       loading.value = false
@@ -56,13 +62,18 @@ export const useArticlesStore = defineStore('articles', () => {
   }
 
   const fetchDetail = async (id: number) => {
+    detailLoading.value = true
+    error.value = ''
     try {
       currentArticle.value = await articlesApi.fetchArticle(id)
+      await fetchLikes(id)
       return currentArticle.value
     } catch (err) {
-      error.value = err instanceof Error ? err.message : '文章详情加载失败'
+      error.value = err instanceof Error ? err.message : '资讯详情加载失败'
       currentArticle.value = articles.value.find((item) => item.id === id) ?? null
       return currentArticle.value
+    } finally {
+      detailLoading.value = false
     }
   }
 
@@ -76,27 +87,43 @@ export const useArticlesStore = defineStore('articles', () => {
     }
   }
 
+  const fetchLikesForArticles = async (items = articles.value) => {
+    likesLoading.value = true
+    try {
+      await Promise.all(items.map((item) => fetchLikes(item.id)))
+    } finally {
+      likesLoading.value = false
+    }
+  }
+
   const validateArticle = (payload: ArticlePayload) => {
     if (!payload.title.trim() || !payload.preview.trim() || !payload.content.trim()) {
       throw new Error('标题、预览和内容不能为空')
     }
   }
 
-  const saveArticle = async () => {
-    validateArticle(editor.value)
-    if (editingId.value) {
-      const updated = await articlesApi.updateArticle(editingId.value, editor.value)
-      articles.value = articles.value.map((item) => (item.id === updated.id ? updated : item))
-      currentArticle.value = updated
-      cancelEdit()
-      return updated
-    }
-    const created = await articlesApi.createArticle(editor.value)
+  const createNewArticle = async (payload: ArticlePayload) => {
+    validateArticle(payload)
+    const created = await articlesApi.createArticle(payload)
     articles.value = [created, ...articles.value]
     total.value += 1
     currentArticle.value = created
+    likes.value[created.id] = 0
     cancelEdit()
     return created
+  }
+
+  const updateExistingArticle = async (id: number, payload: ArticlePayload) => {
+    validateArticle(payload)
+    const updated = await articlesApi.updateArticle(id, payload)
+    articles.value = articles.value.map((item) => (item.id === updated.id ? updated : item))
+    currentArticle.value = updated
+    cancelEdit()
+    return updated
+  }
+
+  const saveArticle = async () => {
+    return editingId.value ? updateExistingArticle(editingId.value, editor.value) : createNewArticle(editor.value)
   }
 
   const editArticle = (article: ArticleResponse) => {
@@ -129,6 +156,16 @@ export const useArticlesStore = defineStore('articles', () => {
     return data
   }
 
+  const changePage = async (nextPage: number) => {
+    const maxPage = Math.max(1, Math.ceil(total.value / pageSize.value))
+    return fetchPage(Math.min(Math.max(1, nextPage), maxPage))
+  }
+
+  const changePageSize = async (nextPageSize: number) => {
+    pageSize.value = nextPageSize
+    return fetchPage(1)
+  }
+
   return {
     articles,
     currentArticle,
@@ -138,16 +175,23 @@ export const useArticlesStore = defineStore('articles', () => {
     pageSize,
     total,
     loading,
+    detailLoading,
+    likesLoading,
     error,
     editor,
     editingId,
     fetchPage,
     fetchDetail,
     fetchLikes,
+    fetchLikesForArticles,
     saveArticle,
+    createNewArticle,
+    updateExistingArticle,
     editArticle,
     cancelEdit,
     deleteArticle,
     toggleLike,
+    changePage,
+    changePageSize,
   }
 })

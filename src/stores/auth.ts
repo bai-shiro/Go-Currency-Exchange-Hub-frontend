@@ -23,9 +23,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   setAuthTokenGetter(() => accessToken.value || null)
 
-  const isAuthenticated = computed(() => Boolean(accessToken.value && refreshToken.value))
   const accessRemainingSeconds = computed(() => Math.max(0, Math.floor((accessExpiresAt.value - Date.now()) / 1000)))
   const refreshRemainingSeconds = computed(() => Math.max(0, Math.floor((refreshExpiresAt.value - Date.now()) / 1000)))
+  const isAuthenticated = computed(() => Boolean(accessToken.value && refreshToken.value && accessRemainingSeconds.value > 0 && refreshRemainingSeconds.value > 0))
 
   const persist = (tokens: AuthResponse, name: string) => {
     accessToken.value = tokens.accessToken
@@ -110,6 +110,15 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  const handleProtectedRequestError = (err: unknown, fallback = '受保护操作失败') => {
+    const message = err instanceof Error ? err.message : fallback
+    if (/invalid token|expired|unauthorized|401|jwt|token/i.test(message)) {
+      clearSession()
+      return 'Token 已失效，请重新登录'
+    }
+    return message
+  }
+
   return {
     accessToken,
     refreshToken,
@@ -126,5 +135,6 @@ export const useAuthStore = defineStore('auth', () => {
     refresh,
     logout,
     clearSession,
+    handleProtectedRequestError,
   }
 })

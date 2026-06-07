@@ -9,8 +9,8 @@ const articles = useArticlesStore()
   <section class="panel article-detail">
     <div class="panel__header">
       <div>
-        <h2>文章预览与操作</h2>
-        <p>{{ articles.currentArticle ? '当前选中文章' : '请选择一篇文章' }}</p>
+        <h2>资讯预览与操作</h2>
+        <p>{{ articles.currentArticle ? '当前选中资讯' : '请选择一篇资讯' }}</p>
       </div>
     </div>
 

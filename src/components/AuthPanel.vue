@@ -31,6 +31,7 @@ const submit = async () => {
   try {
     const message = mode.value === 'login' ? await auth.login(form.username, form.password) : await auth.register(form.username, form.password)
     notify?.(message)
+    mode.value = 'login'
     form.password = ''
   } catch (err) {
     notify?.(err instanceof Error ? err.message : '认证失败', 'error')

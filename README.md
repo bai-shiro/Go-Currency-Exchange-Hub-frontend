@@ -1,6 +1,6 @@
 # Go Exchange Hub Frontend
 
-`Go-Currency-Exchange-Hub-frontend` 是 `Go-Currency-Exchange-Hub` 后端项目的 Vue3 配套前端。它提供一个汇率工作台，用于演示和使用后端的汇率查询、汇率换算、历史汇率、用户认证、文章管理和点赞接口。
+`Go-Currency-Exchange-Hub-frontend` 是 `Go-Currency-Exchange-Hub` 后端项目的 Vue3 配套前端。它提供一个汇率工作台，用于演示和使用后端的汇率查询、汇率换算、历史汇率、用户认证、资讯社区管理和点赞接口。
 
 ## 功能特性
 
@@ -9,8 +9,8 @@
 - 历史汇率：登录后调用 `/rates/history`，以表格和折线图展示历史记录。
 - 手动创建汇率：登录后调用 `/rates/create` 新增汇率记录。
 - 用户认证：支持注册、登录、刷新 Token、退出登录。
-- 文章中心：支持文章列表、详情预览、创建、编辑、删除。
-- 点赞互动：登录后可对文章点赞或取消点赞。
+- 资讯社区：支持资讯分页列表、独立详情页、创建、编辑、删除。
+- 点赞互动：登录后可对资讯点赞或取消点赞。
 - 响应式布局：桌面端使用左侧导航，移动端使用底部 Tab。
 
 ## 技术栈
@@ -125,10 +125,13 @@ Authorization: Bearer <accessToken>
 
 ## 页面路由
 
-- `/`：工作台总览，包含汇率换算、实时汇率、历史预览、文章预览、登录面板。
+- `/`：工作台总览，包含汇率换算、实时汇率、历史预览、资讯预览、登录面板。
 - `/convert`：完整汇率换算页面。
 - `/rates`：历史汇率查询和手动创建汇率。
-- `/articles`：文章列表、文章详情预览、文章创建与编辑。
+- `/articles`：资讯社区分页列表。
+- `/articles/new`：新建资讯。
+- `/articles/:id`：资讯详情。
+- `/articles/:id/edit`：编辑资讯。
 
 ## 视觉概念图(已废弃)
 
@@ -170,6 +173,6 @@ Authorization: <accessToken>
 
 这是因为 ECharts 体积较大。当前警告不影响构建成功。如需进一步优化，可以后续拆分图表模块或配置 Rollup manual chunks。
 
-### 5. 文章没有图片上传
+### 5. 资讯没有图片上传
 
-后端 `Article` DTO 当前只有 `title`、`preview`、`content` 字段，因此前端没有实现文章图片上传功能。
+后端 `Article` DTO 当前只有 `title`、`preview`、`content` 字段，因此前端没有实现资讯图片上传功能。

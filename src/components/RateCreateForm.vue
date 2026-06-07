@@ -26,7 +26,7 @@ const submit = async () => {
     await rates.createRate(form)
     notify?.(`创建汇率成功：${form.fromCurrency} -> ${form.toCurrency}`)
   } catch (err) {
-    notify?.(err instanceof Error ? err.message : '创建失败', 'error')
+    notify?.(auth.handleProtectedRequestError(err, '创建失败'), 'error')
   }
 }
 </script>

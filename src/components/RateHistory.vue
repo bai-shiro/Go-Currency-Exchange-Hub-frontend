@@ -73,7 +73,7 @@ const submit = async () => {
     await rates.fetchHistory()
     notify?.('历史汇率已更新')
   } catch (err) {
-    notify?.(err instanceof Error ? err.message : '查询失败', 'error')
+    notify?.(auth.handleProtectedRequestError(err, '查询失败'), 'error')
   }
 }
 

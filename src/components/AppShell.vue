@@ -27,13 +27,13 @@ const navItems = [
   { label: '工作台', to: '/', icon: Home },
   { label: '汇率换算', to: '/convert', icon: ArrowLeftRight },
   { label: '历史汇率', to: '/rates', icon: Clock3 },
-  { label: '文章中心', to: '/articles', icon: FileText },
+  { label: '资讯社区', to: '/articles', icon: FileText },
 ]
 
 const apiBase = getApiBaseUrl()
 const isOnline = computed(() => rates.status === 'online')
 const connectionText = computed(() => (isOnline.value ? '已连接' : rates.status === 'offline' ? '未连接' : '检测中'))
-const activeTitle = computed(() => navItems.find((item) => item.to === route.path)?.label ?? '工作台')
+const activeTitle = computed(() => navItems.find((item) => route.path === item.to || route.path.startsWith(`${item.to}/`))?.label ?? '工作台')
 
 const notify = (message: string, type: 'success' | 'error' = 'success') => {
   const id = Date.now() + Math.random()
