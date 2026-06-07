@@ -5,7 +5,7 @@ import RateHistory from '../components/RateHistory.vue'
 </script>
 
 <template>
-  <div class="two-column-page two-column-page--wide">
+  <div class="two-column-page">
     <div class="page-stack">
       <RateCreateForm />
       <RateHistory />
