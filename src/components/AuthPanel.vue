@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, reactive, ref } from 'vue'
-import { KeyRound, LogIn, RefreshCw } from 'lucide-vue-next'
+import { KeyRound, LogIn, LogOut, RefreshCw } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/auth'
 import BaseButton from './BaseButton.vue'
 import BaseField from './BaseField.vue'
@@ -46,6 +46,11 @@ const refresh = async () => {
     notify?.(err instanceof Error ? err.message : '刷新失败', 'error')
   }
 }
+
+const logout = async () => {
+  await auth.logout()
+  notify?.('已退出登录')
+}
 </script>
 
 <template>
@@ -58,24 +63,26 @@ const refresh = async () => {
       <KeyRound :size="20" />
     </div>
 
-    <div class="segmented">
-      <button :class="{ active: mode === 'login' }" type="button" @click="mode = 'login'">登录</button>
-      <button :class="{ active: mode === 'register' }" type="button" @click="mode = 'register'">注册</button>
-    </div>
+    <template v-if="!auth.isAuthenticated">
+      <div class="segmented">
+        <button :class="{ active: mode === 'login' }" type="button" @click="mode = 'login'">登录</button>
+        <button :class="{ active: mode === 'register' }" type="button" @click="mode = 'register'">注册</button>
+      </div>
 
-    <form class="auth-form" @submit.prevent="submit">
-      <BaseField label="用户名">
-        <input v-model="form.username" class="control" autocomplete="username" placeholder="请输入用户名" />
-      </BaseField>
-      <BaseField label="密码">
-        <input v-model="form.password" class="control" autocomplete="current-password" placeholder="请输入密码" type="password" />
-      </BaseField>
-      <BaseButton variant="primary" :icon="LogIn" :loading="auth.loading" type="submit">
-        {{ mode === 'login' ? '登录' : '注册' }}
-      </BaseButton>
-    </form>
+      <form class="auth-form" @submit.prevent="submit">
+        <BaseField label="用户名">
+          <input v-model="form.username" class="control" autocomplete="username" placeholder="请输入用户名" />
+        </BaseField>
+        <BaseField label="密码">
+          <input v-model="form.password" class="control" autocomplete="current-password" placeholder="请输入密码" type="password" />
+        </BaseField>
+        <BaseButton variant="primary" :icon="LogIn" :loading="auth.loading" type="submit">
+          {{ mode === 'login' ? '登录' : '注册' }}
+        </BaseButton>
+      </form>
+    </template>
 
-    <div class="session-box">
+    <div class="session-box" :class="{ 'session-box--signed-in': auth.isAuthenticated }">
       <div>
         <span>会话状态</span>
         <strong :class="{ muted: !auth.isAuthenticated }">{{ auth.isAuthenticated ? '已登录' : '未登录' }}</strong>
@@ -88,7 +95,14 @@ const refresh = async () => {
         <span>RefreshToken</span>
         <strong>{{ refreshText }}</strong>
       </div>
-      <BaseButton variant="ghost" :icon="RefreshCw" :disabled="!auth.refreshToken" @click="refresh">刷新 Token</BaseButton>
+      <div v-if="auth.isAuthenticated">
+        <span>当前用户</span>
+        <strong>{{ auth.username }}</strong>
+      </div>
+      <div class="session-actions">
+        <BaseButton variant="ghost" :icon="RefreshCw" :disabled="!auth.refreshToken" @click="refresh">刷新 Token</BaseButton>
+        <BaseButton v-if="auth.isAuthenticated" variant="danger" :icon="LogOut" @click="logout">退出登录</BaseButton>
+      </div>
     </div>
   </section>
 </template>

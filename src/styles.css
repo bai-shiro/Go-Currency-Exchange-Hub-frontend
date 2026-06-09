@@ -544,15 +544,36 @@ a {
   gap: 10px;
 }
 
+.session-box--signed-in {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .session-box div {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   color: var(--muted);
   font-size: 12px;
 }
 
 .session-box strong {
   color: var(--text);
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.session-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px !important;
+  margin-top: 2px;
+}
+
+.session-actions .base-button {
+  width: 100%;
 }
 
 .muted {
