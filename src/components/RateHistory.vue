@@ -22,16 +22,21 @@ const notify = inject<(message: string, type?: 'success' | 'error') => void>('no
 const chartEl = ref<HTMLDivElement | null>(null)
 let chart: echarts.ECharts | null = null
 
+const fallbackRows = [
+  { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1988', rateDate: '2026-05-17', fetchedAt: '2026-05-17 10:30:21' },
+  { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1737', rateDate: '2026-05-16', fetchedAt: '2026-05-16 10:30:21' },
+  { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1424', rateDate: '2026-05-15', fetchedAt: '2026-05-15 10:30:21' },
+  { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1052', rateDate: '2026-05-14', fetchedAt: '2026-05-14 10:30:21' },
+  { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.0826', rateDate: '2026-05-13', fetchedAt: '2026-05-13 10:30:21' },
+]
+
 const rows = computed(() => {
   if (rates.history.length > 0) return rates.history
-  return [
-    { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1988', rateDate: '2026-05-17', fetchedAt: '2026-05-17 10:30:21' },
-    { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1737', rateDate: '2026-05-16', fetchedAt: '2026-05-16 10:30:21' },
-    { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1424', rateDate: '2026-05-15', fetchedAt: '2026-05-15 10:30:21' },
-    { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.1052', rateDate: '2026-05-14', fetchedAt: '2026-05-14 10:30:21' },
-    { fromCurrency: 'USD', toCurrency: 'CNY', rate: '7.0826', rateDate: '2026-05-13', fetchedAt: '2026-05-13 10:30:21' },
-  ]
+  if (props.compact && !rates.historyQueried) return fallbackRows
+  return []
 })
+
+const emptyText = computed(() => (rates.historyQueried ? '当前条件没有历史汇率记录' : '请选择币种和日期后查询历史汇率'))
 
 const renderChart = () => {
   if (!chartEl.value) return
@@ -70,8 +75,8 @@ const submit = async () => {
     return
   }
   try {
-    await rates.fetchHistory()
-    notify?.('历史汇率已更新')
+    const result = await rates.fetchHistory()
+    notify?.(result.length > 0 ? `查询完成，共 ${result.length} 条历史汇率` : '当前条件没有历史汇率记录')
   } catch (err) {
     notify?.(auth.handleProtectedRequestError(err, '查询失败'), 'error')
   }
@@ -133,6 +138,9 @@ onMounted(() => {
             <td>{{ item.rate }}</td>
             <td>{{ item.rateDate }}</td>
             <td v-if="!compact">{{ item.fetchedAt }}</td>
+          </tr>
+          <tr v-if="rows.length === 0">
+            <td :colspan="compact ? 4 : 5" class="table-empty">{{ emptyText }}</td>
           </tr>
         </tbody>
       </table>

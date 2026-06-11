@@ -29,6 +29,7 @@ export const useRatesStore = defineStore('rates', () => {
   const historyQuote = ref('CNY')
   const startDate = ref('2026-05-10')
   const endDate = ref('2026-05-17')
+  const historyQueried = ref(false)
   const loading = ref(false)
   const historyLoading = ref(false)
   const error = ref('')
@@ -118,6 +119,7 @@ export const useRatesStore = defineStore('rates', () => {
     error.value = ''
     try {
       history.value = await ratesApi.fetchHistory(pair.from, pair.to, startDate.value, endDate.value)
+      historyQueried.value = true
       return history.value
     } catch (err) {
       error.value = err instanceof Error ? err.message : '历史汇率查询失败'
@@ -160,6 +162,7 @@ export const useRatesStore = defineStore('rates', () => {
     historyQuote,
     startDate,
     endDate,
+    historyQueried,
     loading,
     historyLoading,
     error,

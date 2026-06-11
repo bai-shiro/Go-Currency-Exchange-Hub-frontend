@@ -509,6 +509,13 @@ a {
   border-bottom: 0;
 }
 
+.table-empty {
+  height: 96px;
+  text-align: center !important;
+  color: var(--muted);
+  background: var(--surface);
+}
+
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
